@@ -16,6 +16,6 @@ Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fr
 
 ## IBM Plex Mono
 
-Files: `ibm-plex-mono-400.woff2`, `ibm-plex-mono-600.woff2`, `ibm-plex-mono-700.woff2`
+File: `ibm-plex-mono-400.woff2`
 
 Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"

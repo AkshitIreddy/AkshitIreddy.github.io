@@ -7,51 +7,19 @@ const siteFiles = [
   'index.html',
   '.nojekyll',
   'LICENSE',
-  'MEDIA_NOTICE.md',
   'THIRD_PARTY_NOTICES.md',
-  'styles/museum.css',
-  'scripts/museum.js',
-  'public/favicon-motion.svg',
-  'public/favicon-motion-32.png',
-  'public/favicon-motion-180.png',
-  'public/favicon-motion-mask.svg',
+  'styles/site.css',
+  'scripts/site.js',
+  'public/icon.svg',
+  'public/icon-32.png',
+  'public/icon-180.png',
+  'public/icon-512.png',
   'public/site.webmanifest',
   'public/social-preview.png',
   'public/fonts/OFL-1.1.txt',
   'public/fonts/dm-sans-latin-variable.woff2',
   'public/fonts/fraunces-latin-variable.woff2',
   'public/fonts/ibm-plex-mono-400.woff2',
-  'public/fonts/ibm-plex-mono-600.woff2',
-  'public/fonts/ibm-plex-mono-700.woff2',
-  'public/media/akshit-avatar.webp',
-  'public/media/features/alcove-tour-poster.webp',
-  'public/media/features/alcove-tour.webm',
-  'public/media/features/alcove-tour.mp4',
-  'public/media/features/pet-poster.webp',
-  'public/media/features/pet.webm',
-  'public/media/features/pet.mp4',
-  'public/media/features/keyscape-poster.webp',
-  'public/media/features/keyscape.webm',
-  'public/media/features/keyscape.mp4',
-  'public/media/features/email-poster.webp',
-  'public/media/features/email.webm',
-  'public/media/features/email.mp4',
-  'public/media/features/gifsmith-poster.webp',
-  'public/media/features/gifsmith.webm',
-  'public/media/features/gifsmith.mp4',
-  'public/media/features/compendium-poster.webp',
-  'public/media/features/compendium.webm',
-  'public/media/features/compendium.mp4',
-  'public/media/features/transparency.webp',
-  'public/media/archive/interactive-llm-npcs-poster.webp',
-  'public/media/archive/interactive-llm-npcs.webm',
-  'public/media/archive/interactive-llm-npcs.mp4',
-  'public/media/archive/video-tutorial-poster.webp',
-  'public/media/archive/video-tutorial.webm',
-  'public/media/archive/video-tutorial.mp4',
-  'public/media/archive/cupcakeagi-poster.webp',
-  'public/media/archive/cupcakeagi.webm',
-  'public/media/archive/cupcakeagi.mp4',
 ];
 
 const missing = siteFiles.filter((relativePath) => !fs.existsSync(path.join(root, relativePath)));
@@ -60,7 +28,7 @@ if (missing.length) {
 }
 
 const referencedPublicFiles = new Set();
-for (const relativePath of ['index.html', 'styles/museum.css', 'scripts/museum.js']) {
+for (const relativePath of ['index.html', 'styles/site.css', 'scripts/site.js', 'public/site.webmanifest']) {
   const source = fs.readFileSync(path.join(root, relativePath), 'utf8');
   for (const match of source.matchAll(/public\/[A-Za-z0-9_./-]+/g)) referencedPublicFiles.add(match[0]);
 }
