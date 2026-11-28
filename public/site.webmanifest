@@ -1,23 +1,14 @@
 {
-  "name": "Akshit Ireddy — Software in Motion",
+  "name": "Akshit Ireddy",
   "short_name": "Akshit Ireddy",
-  "description": "Open-source projects in characterful interfaces, AI companions, creative tools, and thoughtful desktop software.",
+  "description": "Real-time AI characters, voice and animation models, local on-device AI and honest evaluation.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f4ead4",
-  "theme_color": "#172326",
+  "background_color": "#0a0b10",
+  "theme_color": "#0a0b10",
   "icons": [
-    {
-      "src": "favicon-motion.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "favicon-motion-180.png",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
-    }
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

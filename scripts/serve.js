@@ -130,7 +130,7 @@ if (require.main === module) {
   }
   const server = createServer();
   server.listen(port, host, () => {
-    console.log(`Software in Motion (${siteMode}): http://${host}:${port}`);
+    console.log(`Akshit Ireddy site (${siteMode}): http://${host}:${port}`);
   });
 }
 

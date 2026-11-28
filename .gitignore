@@ -36,7 +36,7 @@ experiments/
 /scripts/capture-prototypes.js
 /scripts/capture-stills.js
 
-# Large source media replaced by optimized production derivatives
+# Retired assets from the previous design
 /public/media/alcove-demo.webp
 /public/media/alcove-hero.png
 /public/media/compendium.webp
