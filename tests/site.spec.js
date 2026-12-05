@@ -11,7 +11,7 @@ test.describe('personal site', () => {
     await page.goto('/');
     await expect(page).toHaveTitle('Akshit Ireddy');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('I build AI characters that feel present.');
-    for (const id of ['capabilities', 'work', 'approach', 'direction', 'contact']) {
+    for (const id of ['capabilities', 'work', 'toolkit', 'process', 'approach', 'direction', 'contact']) {
       await expect(page.locator(`#${id}`)).toBeAttached();
     }
     await expect(page.locator('.card')).toHaveCount(6);
@@ -40,6 +40,8 @@ test.describe('personal site', () => {
       'characters who remember the player',
       'offline by default',
       'open source tools',
+      'the toolbox, in plain words',
+      'how a character gets built',
     ]) expect(text).toContain(expected);
     for (const banned of [
       '29k',
