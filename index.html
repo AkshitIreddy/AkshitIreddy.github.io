@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Akshit Ireddy</title>
-    <meta name="description" content="Akshit Ireddy builds real-time AI characters end to end: voice and animation models, local on-device AI, large systems and honest evaluation." />
+    <meta name="description" content="Akshit Ireddy builds real-time AI characters end to end: voice cloning in production, characters with memory and relationships, local on-device AI, large systems and honest evaluation." />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0a0b10" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
@@ -51,6 +51,8 @@
       </a>
       <nav class="topnav" aria-label="Sections">
         <a href="#capabilities">Capabilities</a>
+        <a href="#work">Work</a>
+        <a href="#projects">Projects</a>
         <a href="#approach">Approach</a>
         <a href="#direction">Direction</a>
         <a href="#contact">Contact</a>
@@ -66,7 +68,7 @@
         <div class="hero__glow" aria-hidden="true"></div>
         <div class="hero__inner">
           <div class="hero__copy">
-            <p class="kicker reveal"><span class="pulse-dot" aria-hidden="true"></span>AI engineer, Bengaluru</p>
+            <p class="kicker reveal"><span class="pulse-dot" aria-hidden="true"></span>AI Software Engineer II, Bengaluru</p>
             <h1 id="hero-title" class="reveal">I build AI characters that feel <em>present.</em></h1>
             <p class="hero__lede reveal">
               They hear you, think, remember, and answer with a voice and a face, quickly enough that the pause disappears.
@@ -90,8 +92,9 @@
         <div class="ticker" aria-label="Tools I work with">
           <div class="ticker__track" data-ticker>
             <ul>
-              <li>PyTorch</li><li>ONNX Runtime</li><li>TensorRT</li><li>CUDA</li><li>llama.cpp</li><li>Python</li><li>Rust</li><li>C++</li>
-              <li>TypeScript</li><li>Lua</li><li>Node.js</li><li>Tauri</li><li>WebRTC</li><li>Unreal Engine</li><li>Hugging Face</li><li>Docker</li><li>Kubernetes</li>
+              <li>Python</li><li>TypeScript</li><li>JavaScript</li><li>C++</li><li>C#</li><li>Rust</li><li>Lua</li>
+              <li>PyTorch</li><li>TensorRT</li><li>ONNX</li><li>llama.cpp</li><li>React</li><li>Node.js</li><li>FastAPI</li>
+              <li>Tauri</li><li>gRPC</li><li>WebRTC</li><li>PostgreSQL</li><li>Kubernetes</li><li>Terraform</li><li>Unreal Engine</li><li>REDengine</li><li>Live2D</li>
             </ul>
           </div>
         </div>
@@ -115,8 +118,8 @@
             </div>
             <div class="card__body">
               <h3>Real-time AI characters, end to end</h3>
-              <p>Speech in, reasoning, memory, voice out, face and body animation, inside real products and games. I design the turn path so a character starts speaking the first finished sentence while the rest is still being written.</p>
-              <p class="stat"><b data-count="400" data-to="2" data-suffix=" ms">2 ms</b><span>memory recall in a live turn, down from 400 ms</span></p>
+              <p>Speech in, reasoning, memory and relationships, voice out, face and body animation, inside real products and games. I design the turn path so a character starts speaking the first finished sentence while the rest is still being written.</p>
+              <p class="stat"><b data-count="0" data-to="700" data-suffix="+">700+</b><span>characters in one mod, in their own voices</span></p>
             </div>
           </article>
 
@@ -127,8 +130,8 @@
             </div>
             <div class="card__body">
               <h3>Voice and animation models</h3>
-              <p>Voice cloning that runs in production, a distilled speech model small enough for a CPU, and a lip sync model with 0.66M parameters that animates a face in plain JavaScript.</p>
-              <p class="stat"><b data-count="0" data-to="200" data-suffix=" ms">200 ms</b><span>to first audio, cloned voices in production</span></p>
+              <p>Voice cloning taken from research to production: customers clone a voice from a short clip or pick from more than 120 stock voices. A training platform qualifies the data, enforces consent, applies quality gates and falls back safely.</p>
+              <p class="stat"><b data-count="0" data-to="200" data-prefix="about " data-suffix=" ms">about 200 ms</b><span>to first audio for a cloned voice in production</span></p>
             </div>
           </article>
 
@@ -141,12 +144,12 @@
                   <span class="chip__legend"><b>game</b><b>AI</b></span>
                 </div>
               </div>
-              <span class="offline">0 bytes leave this machine</span>
+              <span class="offline">nothing leaves this machine</span>
             </div>
             <div class="card__body">
               <h3>Local, on-device AI</h3>
-              <p>Speech recognition, chat, a cloned voice and long-term memory running on the computer you already own, sharing the GPU with a game. Private, offline, and free per conversation.</p>
-              <p class="stat"><b data-count="0" data-to="75" data-suffix=" ms">75 ms</b><span>to first audio, fully local</span></p>
+              <p>Speech recognition, chat, a cloned voice and long-term memory running on the computer you already own, sharing the GPU with a game or sitting beside it. Private, offline, and free per conversation.</p>
+              <p class="stat"><b data-count="0" data-to="75" data-prefix="about " data-suffix=" ms">about 75 ms</b><span>to first audio, fully local</span></p>
             </div>
           </article>
 
@@ -156,21 +159,21 @@
             </div>
             <div class="card__body">
               <h3>Large systems, built fast</h3>
-              <p>I can hold a big system in my head and keep it moving. My largest spans Lua, C++20, Node.js and a game scripting language, shipped in 69 releases to tens of thousands of players.</p>
-              <p class="stat"><b data-count="0" data-to="460" data-suffix="k lines">460k lines</b><span>with about 21,000 tests behind them</span></p>
+              <p>I can hold a big system in my head and keep it moving. My recent work spans a C++20 game plugin, Lua and a supervised Node.js service, kept honest by an automated test suite.</p>
+              <p class="stat"><b data-count="0" data-to="20000" data-prefix="more than ">more than 20,000</b><span>automated tests behind that system</span></p>
             </div>
           </article>
 
           <article class="card reveal" data-spot>
             <div class="card__viz viz-eval" aria-hidden="true">
-              <div class="eval-row"><span>before</span><div class="eval-track"><i class="eval-fill eval-fill--before"></i></div><b>3%</b></div>
-              <div class="eval-row"><span>after</span><div class="eval-track"><i class="eval-fill eval-fill--after"></i></div><b>100%</b></div>
-              <div class="eval-note">false triggers held near 5%</div>
+              <div class="eval-row"><span>before</span><div class="eval-track"><i class="eval-fill eval-fill--before"></i></div><b>0.5</b></div>
+              <div class="eval-row"><span>after</span><div class="eval-track"><i class="eval-fill eval-fill--after"></i></div><b>0.6</b></div>
+              <div class="eval-note">real recordings about 0.7</div>
             </div>
             <div class="card__body">
               <h3>Honest evaluation</h3>
-              <p>I measure before I argue. A famous commercial voice sounded best on its own and least like the real person side by side. A good eval predicts what real users will complain about.</p>
-              <p class="stat"><b>3% to 100%</b><span>threat recall on an 8B model, from one protocol change</span></p>
+              <p>I measure before I argue. I benchmarked five commercial and open voice models on latency, likeness and Korean for a client, and I build evaluation harnesses into tools so answers are checked, not just plausible.</p>
+              <p class="stat"><b>around 0.5 to 0.6</b><span>speaker similarity after distillation, against about 0.7 for real recordings</span></p>
             </div>
           </article>
 
@@ -180,16 +183,112 @@
             </div>
             <div class="card__body">
               <h3>Craft in the tools I make</h3>
-              <p>Open source desktop apps with a point of view: a notebook shaped like a shelf of storybooks, a keyboard lighting engine with 50 effects in 13 MB of RAM, a framework for seamless looping demos. How a tool feels is part of whether it works.</p>
-              <p class="stat"><b data-count="0" data-to="1300" data-suffix="+">1,300+</b><span>GitHub stars across my open source work</span></p>
+              <p>Open source tools with a point of view: a multi-model chat app with advisors called by @mentions and projects that hold files, tasks and memory, a Rust keyboard lighting engine over HID, and a framework for seamless looping demos. How a tool feels is part of whether it works.</p>
+              <p class="stat"><b>about 13 MB</b><span>of RAM for the keyboard lighting engine, Keyscape</span></p>
             </div>
           </article>
         </div>
       </section>
 
+      <section class="section" id="work" aria-labelledby="work-title">
+        <header class="section__head">
+          <p class="section__label reveal">02 Selected work</p>
+          <h2 id="work-title" class="reveal">Where the capabilities show up.</h2>
+          <p class="section__intro reveal">Projects support the picture above, they do not replace it. These are the closest pieces of evidence.</p>
+        </header>
+
+        <div class="work-list">
+          <article class="work reveal">
+            <h3>Voice cloning and lip sync, from research to production</h3>
+            <ul class="work__points">
+              <li>Owned voice cloning end to end across nine repositories, with more than 120 merged pull requests in about three months. Customers clone a voice from a short clip in the Playground web app or through the API, or pick from more than 120 stock voices, and hear it at about 200 ms to first audio. I built the REST API, the gRPC speech layer in the core service, the React experience in Playground and the GPU inference servers, and took it from a dev environment through staging to production for every paid plan.</li>
+              <li><strong>Built the training and serving platform.</strong> Customers upload voice data and get a tuned model through a pipeline with data qualification, consent enforcement, quality gates and safe fallback. Each tuned voice is served as a small delta on a shared base model, and TensorRT with mixed precision made GPU generation about 1.7 times faster. I also benchmarked five commercial and open models on latency, likeness and Korean for an enterprise client.</li>
+              <li><strong>Turned my lip sync model into a product.</strong> Customers upload their own rig data, train a lip sync model for their rig, run batch analysis and assign it to a character.</li>
+            </ul>
+          </article>
+
+          <article class="work reveal">
+            <h3>AI Companions for Cyberpunk 2077</h3>
+            <p class="work__lead">Players talk by voice or text to more than 700 characters in their own voices, in any language, on free cloud AI or fully offline on their own PC. About 29k downloads and around 90k page views in about seven weeks. Built as a C++20 game plugin, Lua and a supervised Node.js service, with more than 20,000 automated tests.</p>
+            <ul class="work__points">
+              <li><strong>Characters with lives of their own:</strong> long-term memory that follows the save file, one-sided relationships between characters covering friendships, rivalries and jealousy that change how they act, texts and calls that come first about a missed promise or news passed on by a friend, group talks of up to six, and street crowds that gossip about what the player did. Every line is grounded in the save's real story state, and players can edit any character, memory or relationship in a browser editor.</li>
+              <li><strong>Quests written at play time:</strong> a conversation can turn into a job or a relationship quest, generated as strict JSON from the game's real places, enemies and items, checked and repaired, then run in the game's own journal with map pins. A node graph Quest Creation Toolkit lets players build and share their own.</li>
+              <li><strong>One model per job:</strong> conversation, decisions, memory, relationships, quests, the living city and vision each run on their own provider and model, across more than ten cloud providers or a bundled llama.cpp fitted to free video memory. A router learns each free tier's rate limits and queues work instead of dropping it, so the whole system runs at no cost to players.</li>
+              <li><strong>Voices rebuilt from the player's own game files:</strong> a voice archive reader, Wwise decoding and bit-exact resampling, then a six layer CPU student distilled from Kyutai's 24 layer Pocket TTS on more than 20,000 game clips that raised speaker similarity from around 0.5 to around 0.6, with real recordings at about 0.7, a decoder fine tune that removed an audio artifact, and a port from PyTorch to ONNX Runtime in Node with int8 weights and more than a dozen languages.</li>
+              <li><strong>GPU voice and faces:</strong> OmniVoice with CUDA graphs captured off the reply path, cutting 32 steps from about 1.8 seconds to about 1 second, and one click ROCm setup for AMD cards, plus a lip sync model of about 0.7M parameters trained on the game's own facial animation that raised lip correlation from around 0.5 to around 0.8 on unseen speakers and runs in JavaScript on CPU.</li>
+              <li><strong>On-device generative media:</strong> characters send photos that keep their face using FLUX.2 klein on Vulkan for NVIDIA, AMD and Intel, and see the player's screenshots, and an AI radio station composes music for the district and the moment, all under video memory budgets that never starve the game.</li>
+            </ul>
+          </article>
+
+          <article class="work reveal">
+            <h3>Cloud infrastructure and security</h3>
+            <ul class="work__points">
+              <li><strong>Took the voice services from dev to production</strong> through more than 60 reviewed Terraform and Helm changes to the company's infrastructure, covering GPU node pools, IAM, secrets and autoscaled deployments, and added a workflow that promotes the exact image staging tested to production.</li>
+              <li><strong>Moved GPU inference to on-premises hardware</strong> to cut cloud GPU spend, estimated at $4K to $5K a month, connected to Kubernetes with keyless workload identity, and kept production secure by fixing a firewall rule blocking customer uploads and closing an internet-exposed SSH tunnel.</li>
+            </ul>
+          </article>
+
+          <article class="work reveal">
+            <h3>Other products</h3>
+            <ul class="work__points">
+              <li><strong>Modding,</strong> a desktop app that runs speech recognition, chat, cloned voice and memory on the player's own PC beside the game at about 75 ms to first audio, behind an API for mods.</li>
+              <li><strong>Chessbuddy,</strong> a talking 3D chess coach, <strong>Poker Royale</strong> and other voice-driven web games, a Blood of Dawnwalker companion mod with more than twenty talking characters, <strong>Mao,</strong> a Live2D Chrome extension, and <strong>AI Desktop Pets v2</strong> in Tauri, about ten times lighter than Electron.</li>
+              <li><strong>Earlier work:</strong> audio-to-face transformer integration for real-time lip sync and facial animation, WebRTC and Pixel Streaming pipelines for real-time avatars, Dynamic Game Info in a core conversation service so games can feed live game state into a character's replies, AI characters in Second Life in C# and Python, NPC modding frameworks for Unreal Engine, REDengine and RAGE, and Data Odyssey, a full stack app that turns spreadsheets into narrated data stories with FastAPI and React.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="projects" aria-labelledby="projects-title">
+        <header class="section__head">
+          <p class="section__label reveal">03 Projects and skills</p>
+          <h2 id="projects-title" class="reveal">Open source, and the toolkit behind it.</h2>
+          <p class="section__intro reveal">Two projects I would point a hirer to first, then the wider shelf, then the short version of what I work with.</p>
+        </header>
+
+        <div class="project-grid">
+          <article class="project reveal">
+            <h3>Interactive LLM Powered NPCs</h3>
+            <p>Voice conversations with NPCs in games that have no mod support: on-screen face recognition to identify the NPC, vector memory, webcam emotion recognition and generated facial animation over the NPC's face.</p>
+          </article>
+          <article class="project reveal">
+            <h3>Cupcake Chat</h3>
+            <p>Multi-model chat over more than ten providers plus a local runtime with hardware-aware model picks, a team of advisors called with @mentions, and projects holding files, tasks and memory.</p>
+          </article>
+        </div>
+
+        <article class="project project--more reveal">
+          <h3>More</h3>
+          <p><strong>AI Video Tutorial Generator</strong> (question to researched, narrated video with animated presenters), <strong>Compendium</strong> (retrieval advisor with hybrid search, cited answers and an evaluation harness), <strong>Keyscape</strong> (Rust keyboard lighting engine over HID in about 13 MB of RAM), <strong>gifsmith</strong> (npm package that renders looping demo GIFs of any UI), Alcove, Agent Skills, Transparency App and AI Plays God of War.</p>
+        </article>
+
+        <dl class="skills reveal" aria-label="Technical skills">
+          <div class="skill-row">
+            <dt>Languages</dt>
+            <dd>Python, TypeScript, JavaScript, C++, C#, Rust, Lua, SQL, Java</dd>
+          </div>
+          <div class="skill-row">
+            <dt>AI and ML</dt>
+            <dd>LLM routing, structured output, RAG, evaluation, agents with guardrails, voice cloning, speech recognition, lip sync, distillation, PyTorch, TensorRT, ONNX, llama.cpp</dd>
+          </div>
+          <div class="skill-row">
+            <dt>Web and Backend</dt>
+            <dd>React, Next.js, Three.js, Node.js, FastAPI, Tauri, REST, gRPC, WebSocket, WebRTC, PostgreSQL, Redis</dd>
+          </div>
+          <div class="skill-row">
+            <dt>Cloud and DevOps</dt>
+            <dd>Google Cloud (GKE, IAM), Terraform, Helm, Kubernetes, Docker, GitHub Actions, CI/CD, AWS, Vercel</dd>
+          </div>
+          <div class="skill-row">
+            <dt>Games</dt>
+            <dd>Unreal Engine, Pixel Streaming, REDengine (RED4ext, redscript), RAGE, Live2D</dd>
+          </div>
+        </dl>
+      </section>
+
       <section class="section section--approach" id="approach" aria-labelledby="approach-title">
         <header class="section__head">
-          <p class="section__label reveal">02 Approach</p>
+          <p class="section__label reveal">04 Approach</p>
           <h2 id="approach-title" class="reveal">How I work.</h2>
         </header>
         <ol class="principles">
@@ -201,7 +300,7 @@
           <li class="principle reveal">
             <span class="principle__n" aria-hidden="true">ii</span>
             <h3>Measure first. Say the honest number early.</h3>
-            <p>If the target is 300 ms and I'm at 340, you hear 340, with the next step already attached. Latency clocks, test sets and side by side listening come before opinions.</p>
+            <p>If the target is a few hundred milliseconds and I'm a bit over it, you hear that honest number, with the next step already attached. Latency clocks, test sets and side by side listening come before opinions.</p>
           </li>
           <li class="principle reveal">
             <span class="principle__n" aria-hidden="true">iii</span>
@@ -214,7 +313,7 @@
       <section class="section section--direction" id="direction" aria-labelledby="direction-title">
         <div class="direction">
           <header class="section__head">
-            <p class="section__label reveal">03 Direction</p>
+            <p class="section__label reveal">05 Direction</p>
             <h2 id="direction-title" class="reveal">Where I'm heading.</h2>
           </header>
           <div class="direction__body">
@@ -232,7 +331,7 @@
 
       <section class="section section--contact" id="contact" aria-labelledby="contact-title">
         <div class="contact reveal" data-spot>
-          <p class="section__label">04 Contact</p>
+          <p class="section__label">06 Contact</p>
           <h2 id="contact-title">Let's build something that talks back.</h2>
           <a class="contact__email" href="mailto:akshit.r.ireddy@gmail.com">akshit.r.ireddy@gmail.com</a>
           <ul class="contact__links">
