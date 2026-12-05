@@ -1037,13 +1037,13 @@ main:focus {
 }
 
 .eval-fill--before {
-  width: 3%;
+  width: 52%;
   min-width: 4px;
   background: var(--amber);
 }
 
 .eval-fill--after {
-  width: 100%;
+  width: 63%;
   background: linear-gradient(90deg, var(--violet), var(--teal));
   transition-delay: 0.35s;
 }
@@ -1090,6 +1090,125 @@ main:focus {
 .keys i.space {
   grid-column: span 6;
   aspect-ratio: auto;
+}
+
+/* ---------- selected work ---------- */
+
+.work-list {
+  display: grid;
+  gap: 0;
+}
+
+.work {
+  padding: clamp(28px, 4vw, 44px) 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.work:first-child {
+  padding-top: 4px;
+  border-top: 0;
+}
+
+.work h3 {
+  max-width: 28ch;
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.work__lead {
+  max-width: 72ch;
+  margin-top: 16px;
+  color: var(--text);
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.work__points {
+  display: grid;
+  gap: 14px;
+  max-width: 76ch;
+  margin: 18px 0 0;
+  padding-left: 22px;
+  color: var(--muted);
+  font-size: 16.5px;
+  line-height: 1.65;
+}
+
+.work__points li::marker {
+  color: var(--violet);
+}
+
+.work__points strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
+/* ---------- projects and skills ---------- */
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.project {
+  padding: 26px 28px 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.project h3 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.project p {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.project strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.project--more {
+  margin-top: 16px;
+}
+
+.skills {
+  margin: clamp(36px, 5vw, 56px) 0 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.skill-row {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 12px 32px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.skill-row dt {
+  color: var(--violet);
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding-top: 3px;
+}
+
+.skill-row dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16.5px;
+  line-height: 1.6;
 }
 
 /* ---------- approach ---------- */
@@ -1325,6 +1444,10 @@ main:focus {
 /* ---------- responsive ---------- */
 
 @media (max-width: 1020px) {
+  .topnav {
+    display: none;
+  }
+
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1370,6 +1493,15 @@ main:focus {
 
   .grid {
     grid-template-columns: 1fr;
+  }
+
+  .project-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .skill-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 
   .card--wide {

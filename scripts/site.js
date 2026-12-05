@@ -119,14 +119,15 @@
   const runCounter = (el) => {
     const from = Number(el.dataset.count || 0);
     const to = Number(el.dataset.to);
+    const prefix = el.dataset.prefix || '';
     const suffix = el.dataset.suffix || '';
-    if (reduced) { el.textContent = format(to) + suffix; return; }
+    if (reduced) { el.textContent = prefix + format(to) + suffix; return; }
     const start = performance.now();
     const duration = 1400;
     const step = (now) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      el.textContent = format(from + (to - from) * eased) + suffix;
+      el.textContent = prefix + format(from + (to - from) * eased) + suffix;
       if (t < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
