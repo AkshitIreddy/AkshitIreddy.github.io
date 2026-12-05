@@ -325,6 +325,11 @@ main:focus {
     radial-gradient(40% 45% at 72% 38%, var(--glow-a), transparent 70%),
     radial-gradient(30% 35% at 18% 70%, var(--glow-b), transparent 70%);
   animation: drift 18s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+.hero.is-live .hero__glow {
+  animation-play-state: running;
 }
 
 @keyframes drift {
@@ -1219,6 +1224,55 @@ main:focus {
   line-height: 1.6;
 }
 
+/* ---------- toolkit and process ---------- */
+
+.toolkit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 40px);
+}
+
+.tool {
+  padding-top: 22px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.tool h3,
+.process-step h3 {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+
+.tool p,
+.process-step p {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.process-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(16px, 2.5vw, 32px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.process-step {
+  padding-top: 22px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.process-step__n {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--violet);
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
 /* ---------- approach ---------- */
 
 .principles {
@@ -1459,6 +1513,14 @@ main:focus {
   .card--wide {
     grid-column: span 2;
   }
+
+  .toolkit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .process-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 860px) {
@@ -1500,6 +1562,11 @@ main:focus {
   }
 
   .project-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .toolkit-grid,
+  .process-list {
     grid-template-columns: 1fr;
   }
 

@@ -238,6 +238,20 @@
     copy.setAttribute('aria-hidden', 'true');
     ticker.appendChild(copy);
   }
+  if ('IntersectionObserver' in window) {
+    const track = ticker?.querySelector('.ticker__track');
+    if (track) {
+      new IntersectionObserver(([entry]) => {
+        track.style.animationPlayState = entry.isIntersecting ? '' : 'paused';
+      }).observe(ticker);
+    }
+    const heroEl = document.querySelector('.hero');
+    if (heroEl) {
+      new IntersectionObserver(([entry]) => {
+        heroEl.classList.toggle('is-live', entry.isIntersecting);
+      }).observe(heroEl);
+    }
+  }
 
   /* ---------- hero voice ---------- */
 
@@ -255,12 +269,15 @@
   const metricEl = document.querySelector('[data-voice-metric]');
 
   if (canvas && canvas.getContext) {
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { desynchronized: true });
     let size = 0;
     let dpr = 1;
+    const hardwareCores = navigator.hardwareConcurrency || 4;
+    const saveDataMode = Boolean(navigator.connection?.saveData) || window.matchMedia('(prefers-reduced-data: reduce)').matches;
+    const baseTierInitial = hardwareCores <= 4 || saveDataMode ? 1 : 0;
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, baseTierInitial ? 1.25 : 1.75);
       size = rect.width;
       canvas.width = Math.round(rect.width * dpr);
       canvas.height = Math.round(rect.height * dpr);
@@ -320,6 +337,59 @@
       c: i % 3,
     }));
     const spectrum = Array.from({ length: 72 }, () => 0.2);
+    const spectrumDirs = new Float32Array(72 * 2);
+    for (let i = 0; i < 72; i += 1) {
+      const a = (i / 72) * Math.PI * 2;
+      spectrumDirs[i * 2] = Math.cos(a);
+      spectrumDirs[i * 2 + 1] = Math.sin(a);
+    }
+
+    // rotating particle sphere, stored flat for cheap per frame rotation
+    const SPHERE_N = 190;
+    const spherePts = new Float32Array(SPHERE_N * 3);
+    for (let i = 0; i < SPHERE_N; i += 1) {
+      const y = 1 - (i / (SPHERE_N - 1)) * 2;
+      const r = Math.sqrt(Math.max(0, 1 - y * y));
+      const th = i * 2.399963;
+      spherePts[i * 3] = Math.cos(th) * r;
+      spherePts[i * 3 + 1] = y;
+      spherePts[i * 3 + 2] = Math.sin(th) * r;
+    }
+
+    // orbiting constellation nodes with short trails
+    const nodes = Array.from({ length: 14 }, (_, i) => ({
+      rf: 0.72 + fract(Math.sin(i * 17.31) * 28473.1) * 0.85,
+      speed: (0.12 + fract(Math.sin(i * 23.77) * 15823.7) * 0.3) * (i % 4 === 0 ? -1 : 1),
+      phase: fract(Math.sin(i * 31.13) * 38471.9) * Math.PI * 2,
+      incl: 0.38 + fract(Math.sin(i * 41.29) * 9677.3) * 0.5,
+      size: 0.9 + fract(Math.sin(i * 47.71) * 7123.5) * 1.8,
+      c: i % 3,
+      trail: [],
+    }));
+    const pulses = [];
+    const sparks = Array.from({ length: 64 }, (_, i) => ({
+      seed: i * 2.399963,
+      a: i * 2.399963,
+      r: 36,
+      life: fract(i * 0.371) * 0.8,
+      speed: 1,
+      spin: (i % 2 === 0 ? 1 : -1) * 0.002,
+      c: i % 3,
+    }));
+
+    // adaptive quality: start from hardware signals, then follow measured frame cost
+    const baseTier = Math.max(baseTierInitial, size > 0 && size < 340 ? 1 : 0);
+    let qualityTier = baseTier;
+    let frameCount = 0;
+    let lastFrameT = 0;
+    let emaDt = 16.7;
+    let emaCost = 4;
+    let lastTierFrame = 0;
+    let prevPhase = -1;
+    let lastPulseT = -10;
+    let gradKey = '';
+    let gradFill = null;
+    let gradStroke = null;
 
     let lean = { x: 0, y: 0 };
     let energy = 0.2;
@@ -327,6 +397,16 @@
     let visible = true;
 
     const draw = (now) => {
+      const drawStart = performance.now();
+      frameCount += 1;
+      if (lastFrameT > 0) {
+        emaDt = emaDt * 0.92 + (now - lastFrameT) * 0.08;
+        if (emaDt > 34 && qualityTier < 2 && frameCount - lastTierFrame > 120) {
+          qualityTier += 1;
+          lastTierFrame = frameCount;
+        }
+      }
+      lastFrameT = now;
       const elapsed = now - start;
       const t = elapsed / 1000;
       const phase = reduced ? { index: 2, name: 'Speaking', p: 0.4, t: 0 } : phaseAt(elapsed);
@@ -393,7 +473,10 @@
       ctx.lineWidth = Math.max(1.6, size * 0.005);
       const pulse = (at * 0.7) % (Math.PI * 2);
       const pointerAng = Math.atan2(ly, lx || 0.0001);
+      const spinCos = Math.cos(spin * 0.12);
+      const spinSin = Math.sin(spin * 0.12);
       for (let i = 0; i < spectrum.length; i += 1) {
+        if (qualityTier === 2 && (i % 2) !== (frameCount % 2)) continue;
         const a = (i / spectrum.length) * Math.PI * 2;
         let target;
         if (phase.index === 2) {
@@ -411,20 +494,24 @@
           }
         }
         spectrum[i] += (Math.max(0.04, Math.min(1, target)) - spectrum[i]) * (reduced ? 1 : 0.16);
-        const drawA = a + spin * 0.12;
+        const bc = spectrumDirs[i * 2];
+        const bs = spectrumDirs[i * 2 + 1];
+        const dirX = bc * spinCos - bs * spinSin;
+        const dirY = bc * spinSin + bs * spinCos;
         const r0 = base * 1.3;
         const len = base * (0.1 + spectrum[i] * 0.46);
         ctx.globalAlpha = 0.3 + spectrum[i] * 0.55;
         ctx.strokeStyle = spectrum[i] > 0.72 ? palette.amber : barCols[i % 3];
         ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(drawA) * r0, cy + Math.sin(drawA) * r0);
-        ctx.lineTo(cx + Math.cos(drawA) * (r0 + len), cy + Math.sin(drawA) * (r0 + len));
+        ctx.moveTo(cx + dirX * r0, cy + dirY * r0);
+        ctx.lineTo(cx + dirX * (r0 + len), cy + dirY * (r0 + len));
         ctx.stroke();
       }
 
       // orbiting particle field, leaning toward the pointer while listening
       const pScale = Math.max(0.7, size / 520);
       particles.forEach((p, idx) => {
+        if (qualityTier === 2 && (idx % 2) !== (frameCount % 2)) return;
         const speedBoost = phase.index === 1 ? 2.4 : 1;
         const a = p.a0 + at * p.speed * speedBoost;
         let rad = base * p.r * (1 + 0.04 * Math.sin(at * p.tw + p.phase) * energy);
@@ -433,7 +520,7 @@
         }
         const x = cx + Math.cos(a) * rad;
         const y = cy + Math.sin(a) * rad;
-        if (idx % 3 === 0) {
+        if (qualityTier === 0 && idx % 3 === 0) {
           ctx.globalAlpha = 0.07;
           ctx.strokeStyle = barCols[p.c];
           ctx.lineWidth = 1;
@@ -449,6 +536,123 @@
         ctx.fill();
       });
       ctx.globalAlpha = 1;
+
+      // rotating particle sphere with depth shading, plus tilted orbital rings
+      const rotY = at * (phase.index === 1 ? 0.5 : 0.16);
+      const tilt = 0.42 + 0.07 * Math.sin(at * 0.35);
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+      const cosT = Math.cos(tilt);
+      const sinT = Math.sin(tilt);
+      const spherePulse = 1 + (phase.index === 2 ? syllables(at) * 0.035 : 0) + (phase.index === 1 ? 0.015 * Math.sin(at * 6) : 0);
+      const sphereR = base * 1.06 * spherePulse;
+      const sphereStride = qualityTier === 0 ? 1 : qualityTier === 1 ? 2 : 3;
+      for (let i = 0; i < SPHERE_N; i += sphereStride) {
+        const x = spherePts[i * 3];
+        const y = spherePts[i * 3 + 1];
+        const z = spherePts[i * 3 + 2];
+        const x1 = x * cosY + z * sinY;
+        const z1 = -x * sinY + z * cosY;
+        const y1 = y * cosT - z1 * sinT;
+        const z2 = y * sinT + z1 * cosT;
+        const depth = (z2 + 1) / 2;
+        const persp = 0.72 + 0.45 * depth;
+        const tw = 0.5 + 0.5 * Math.sin(at * 2 + i * 1.7);
+        ctx.globalAlpha = (0.06 + 0.5 * depth) * (0.55 + 0.45 * tw) * (phase.index === 2 ? 1.15 : 1);
+        ctx.fillStyle = i % 41 === 0 ? palette.amber : depth > 0.62 ? palette.teal : depth > 0.38 ? palette.violet : palette.faint;
+        ctx.beginPath();
+        ctx.arc(cx + x1 * sphereR * persp, cy + y1 * sphereR * persp, Math.max(0.6, size * 0.0032 * persp * (0.7 + 0.6 * tw)), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (qualityTier < 2) {
+        ctx.lineWidth = 1;
+        for (let k = 0; k < 3; k += 1) {
+          ctx.globalAlpha = 0.1;
+          ctx.strokeStyle = barCols[k % 3];
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, sphereR * (0.92 + k * 0.14), sphereR * (0.3 + k * 0.1), tilt * 0.6 + rotY * 0.15 * (k - 1), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // orbiting constellation nodes with trails, linked when they pass close
+      const nodePts = [];
+      const trailMax = qualityTier === 0 ? 13 : 8;
+      nodes.forEach((nd, idx) => {
+        const boost = phase.index === 1 ? 2.1 : 1;
+        const a = nd.phase + at * nd.speed * boost;
+        const nx = cx + Math.cos(a) * base * nd.rf;
+        const ny = cy + Math.sin(a) * base * nd.rf * nd.incl + Math.sin(a * 2 + idx) * base * 0.035;
+        nodePts.push({ x: nx, y: ny });
+        if (!reduced) {
+          nd.trail.push({ x: nx, y: ny });
+          if (nd.trail.length > trailMax) nd.trail.shift();
+        }
+        if (qualityTier < 2) {
+          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = barCols[nd.c];
+          for (let ti = 1; ti < nd.trail.length; ti += 1) {
+            ctx.globalAlpha = (ti / nd.trail.length) * 0.28;
+            ctx.beginPath();
+            ctx.moveTo(nd.trail[ti - 1].x, nd.trail[ti - 1].y);
+            ctx.lineTo(nd.trail[ti].x, nd.trail[ti].y);
+            ctx.stroke();
+          }
+        }
+        ctx.globalAlpha = 0.35;
+        ctx.strokeStyle = barCols[nd.c];
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(nx, ny, (nd.size * pScale) + 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = barCols[nd.c];
+        ctx.beginPath();
+        ctx.arc(nx, ny, nd.size * pScale, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      if (qualityTier === 0) {
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = palette.teal;
+        for (let i = 0; i < nodePts.length; i += 1) {
+          for (let j = i + 1; j < nodePts.length; j += 1) {
+            const dx = nodePts[i].x - nodePts[j].x;
+            const dy = nodePts[i].y - nodePts[j].y;
+            const d = Math.hypot(dx, dy);
+            if (d < base * 0.62) {
+              ctx.globalAlpha = (1 - d / (base * 0.62)) * 0.16;
+              ctx.beginPath();
+              ctx.moveTo(nodePts[i].x, nodePts[i].y);
+              ctx.lineTo(nodePts[j].x, nodePts[j].y);
+              ctx.stroke();
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // expanding pulse rings emitted while speaking
+      if (!reduced) {
+        for (let pi = pulses.length - 1; pi >= 0; pi -= 1) {
+          const pu = pulses[pi];
+          pu.r += size * 0.0062 * (qualityTier === 2 ? 1.6 : 1);
+          pu.a *= 0.965;
+          if (pu.a < 0.02 || pu.r > base * 1.7) {
+            pulses.splice(pi, 1);
+            continue;
+          }
+          ctx.globalAlpha = pu.a;
+          ctx.strokeStyle = palette.violet;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(cx, cy, pu.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
 
       ctx.lineWidth = 1.4;
       for (let r = 0; r < rings; r += 1) {
@@ -483,53 +687,124 @@
         }
       }
 
-      // core
-      const coreR = base * (0.38 + energy * 0.12);
-      const grad = ctx.createRadialGradient(cx - coreR * 0.3, cy - coreR * 0.35, coreR * 0.1, cx, cy, coreR);
-      grad.addColorStop(0, palette.teal);
-      grad.addColorStop(0.55, palette.violet);
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.globalAlpha = isDark() ? 0.55 : 0.4;
-      ctx.fillStyle = grad;
+      // harmonic blob core with an inner voice waveform, plus emitted sparks
+      if (phase.index === 2 && !reduced && pulses.length < 6 && ((prevPhase !== 2) || (at - lastPulseT > 0.6 && syllables(at) > 0.74))) {
+        pulses.push({ r: base * 0.44, a: 0.5 });
+        lastPulseT = at;
+      }
+      const coreR = base * (0.36 + energy * 0.05);
+      const angDiff = (p, q) => {
+        const d = Math.abs(p - q) % (Math.PI * 2);
+        return Math.min(d, Math.PI * 2 - d);
+      };
+      const speakEnv = phase.index === 2 ? syllables(at) : 0;
       ctx.beginPath();
-      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+      for (let vi = 0; vi <= 96; vi += 1) {
+        const th = (vi / 96) * Math.PI * 2;
+        let rr = coreR * (1 + 0.05 * Math.sin(3 * th + at * 1.7) + 0.034 * Math.sin(6 * th - at * 2.6) + 0.022 * Math.sin(9 * th + at * 4.3));
+        rr += coreR * speakEnv * 0.09 * Math.exp(-(angDiff(th, -Math.PI / 2) ** 2) / 0.4);
+        rr += coreR * (phase.index === 1 ? 0.05 : 0.015) * Math.exp(-(angDiff(th, Math.PI / 2) ** 2) / 0.5);
+        const vx = cx + Math.cos(th) * rr;
+        const vy = cy + Math.sin(th) * rr;
+        if (vi === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+      }
+      ctx.closePath();
+      const key = `${Math.round(cx / 6)}:${Math.round(cy / 6)}:${Math.round(coreR / 4)}:${isDark() ? 1 : 0}`;
+      if (key !== gradKey || !gradFill) {
+        gradKey = key;
+        gradFill = ctx.createRadialGradient(cx - coreR * 0.3, cy - coreR * 0.35, coreR * 0.1, cx, cy, coreR);
+        gradFill.addColorStop(0, palette.teal);
+        gradFill.addColorStop(0.55, palette.violet);
+        gradFill.addColorStop(1, 'rgba(0,0,0,0)');
+        gradStroke = ctx.createLinearGradient(cx - coreR, cy, cx + coreR, cy);
+        gradStroke.addColorStop(0, palette.violet);
+        gradStroke.addColorStop(0.5, palette.teal);
+        gradStroke.addColorStop(1, palette.amber);
+      }
+      ctx.globalAlpha = isDark() ? 0.5 : 0.38;
+      ctx.fillStyle = gradFill;
       ctx.fill();
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = gradStroke;
+      ctx.lineWidth = Math.max(1.3, size * 0.004);
+      ctx.stroke();
+
+      // voice waveform living inside the core, clipped to its circle
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, coreR * 0.8, 0, Math.PI * 2);
+      ctx.clip();
+      const waveEnv = phase.index === 2 ? 0.25 + speakEnv * 0.85 : phase.index === 1 ? 0.22 : 0.14;
+      const waveStep = Math.max(2, size * 0.008);
+      for (let wk = 0; wk < 2; wk += 1) {
+        ctx.globalAlpha = wk === 0 ? 0.85 : 0.35;
+        ctx.strokeStyle = wk === 0 ? palette.teal : palette.violet;
+        ctx.lineWidth = wk === 0 ? Math.max(1.4, size * 0.004) : 1.2;
+        ctx.beginPath();
+        let firstPt = true;
+        for (let wx = -coreR * 0.82; wx <= coreR * 0.82; wx += waveStep) {
+          const u = wx / coreR;
+          const fall = Math.sqrt(Math.max(0, 1 - u * u * 1.2));
+          const wy = cy + (Math.sin(u * 9 - at * (phase.index === 2 ? 11 : 3) + wk * 1.7) * 0.16 + Math.sin(u * 23 + at * 15 + wk) * 0.05) * coreR * waveEnv * fall;
+          if (firstPt) { ctx.moveTo(cx + wx, wy); firstPt = false; } else ctx.lineTo(cx + wx, wy);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // small bright nucleus at the centre of the core
+      const nucR = coreR * (0.16 + (phase.index === 2 ? speakEnv * 0.08 : 0.02 * Math.sin(at * 4)));
+      const nucGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(2, nucR));
+      nucGrad.addColorStop(0, palette.teal);
+      nucGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = nucGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(2, nucR), 0, Math.PI * 2);
+      ctx.fill();
+
+      // sparks drifting out of the core while speaking or thinking
+      const sparkStride = qualityTier === 0 ? 1 : qualityTier === 1 ? 2 : 4;
+      for (let si = 0; si < sparks.length; si += sparkStride) {
+        const sp = sparks[si];
+        if (!reduced) {
+          sp.life -= 0.011;
+          sp.r += sp.speed;
+          sp.a += sp.spin;
+          if (sp.life <= 0) {
+            if ((phase.index === 1 || phase.index === 2) && ((frameCount + si) % 4 === 0)) {
+              sp.seed += 2.399963;
+              sp.a = sp.seed;
+              sp.r = coreR * 0.95;
+              sp.life = 0.5 + fract(Math.sin(sp.seed * 12.9) * 43758.5) * 0.5;
+              sp.speed = base * (0.004 + fract(Math.sin(sp.seed * 78.2) * 12543.2) * 0.007);
+            } else {
+              sp.life = 0;
+            }
+          }
+        }
+        if (sp.life <= 0) continue;
+        ctx.globalAlpha = sp.life * 0.75;
+        ctx.fillStyle = barCols[sp.c];
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(sp.a) * sp.r, cy + Math.sin(sp.a) * sp.r, Math.max(0.7, size * 0.0035), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      prevPhase = phase.index;
       ctx.globalAlpha = 1;
 
-      // mouth at the centre, opening and closing with the syllables while speaking
-      const openAmt = phase.index === 2
-        ? 0.15 + syllables(at) * 0.85
-        : phase.index === 1
-          ? 0.22 + 0.08 * Math.sin(at * 5)
-          : 0.08 + 0.04 * Math.sin(at * 2);
-      const mouthW = base * 0.52 * (0.92 + 0.1 * Math.sin(at * 3.1));
-      const mouthH = Math.max(2, base * (0.05 + openAmt * 0.3));
-      ctx.save();
-      ctx.translate(cx, cy + base * 0.03);
-      ctx.rotate(lean.x * 0.18);
-      ctx.globalAlpha = 0.45;
-      ctx.fillStyle = palette.bg;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, mouthW, mouthH, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 0.35;
-      ctx.fillStyle = palette.violet;
-      ctx.beginPath();
-      ctx.ellipse(0, mouthH * 0.45, mouthW * 0.55, mouthH * 0.45, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 0.8;
-      ctx.strokeStyle = palette.amber;
-      ctx.lineWidth = Math.max(1.4, size * 0.005);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, mouthW, mouthH, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.globalAlpha = 0.55;
-      ctx.strokeStyle = palette.teal;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, mouthW * 0.99, mouthH * 1.02, 0, Math.PI * 1.08, Math.PI * 1.92);
-      ctx.stroke();
-      ctx.restore();
-      ctx.globalAlpha = 1;
+
+      const drawCost = performance.now() - drawStart;
+      emaCost = emaCost * 0.9 + drawCost * 0.1;
+      if (frameCount - lastTierFrame > 90) {
+        if (emaCost > 13 && qualityTier < 2) {
+          qualityTier += 1;
+          lastTierFrame = frameCount;
+        } else if (emaCost < 5 && qualityTier > baseTier) {
+          qualityTier -= 1;
+          lastTierFrame = frameCount;
+        }
+      }
 
       if (!reduced && visible) raf = requestAnimationFrame(draw);
     };
