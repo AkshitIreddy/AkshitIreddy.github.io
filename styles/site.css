@@ -1006,7 +1006,7 @@ main:focus {
 
 .eval-row {
   display: grid;
-  grid-template-columns: 48px 1fr 42px;
+  grid-template-columns: 48px 1fr 78px;
   align-items: center;
   gap: 12px;
   font-family: var(--mono);
@@ -1037,13 +1037,13 @@ main:focus {
 }
 
 .eval-fill--before {
-  width: 52%;
+  width: 35%;
   min-width: 4px;
   background: var(--amber);
 }
 
 .eval-fill--after {
-  width: 63%;
+  width: 82%;
   background: linear-gradient(90deg, var(--violet), var(--teal));
   transition-delay: 0.35s;
 }
@@ -1121,6 +1121,14 @@ main:focus {
   margin-top: 16px;
   color: var(--text);
   font-size: 18px;
+  line-height: 1.65;
+}
+
+.work p {
+  max-width: 68ch;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 17px;
   line-height: 1.65;
 }
 
@@ -1444,10 +1452,6 @@ main:focus {
 /* ---------- responsive ---------- */
 
 @media (max-width: 1020px) {
-  .topnav {
-    display: none;
-  }
-
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

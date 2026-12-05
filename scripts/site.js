@@ -246,6 +246,7 @@
     teal: css('--teal') || '#4fd6cc',
     amber: css('--amber') || '#ffa071',
     faint: css('--faint') || '#888',
+    bg: css('--bg') || '#0a0b10',
   });
   let palette = readPalette();
 
@@ -307,6 +308,19 @@
       return Math.max(0, s);
     };
 
+    // a fixed starfield of particles orbiting the voice, each with its own orbit and twinkle
+    const fract = (n) => n - Math.floor(n);
+    const particles = Array.from({ length: 96 }, (_, i) => ({
+      a0: fract(Math.sin(i * 12.9898) * 43758.5453) * Math.PI * 2,
+      r: 0.68 + fract(Math.sin(i * 78.233) * 12543.21) * 0.92,
+      speed: (0.06 + fract(Math.sin(i * 39.425) * 9876.54) * 0.22) * (i % 5 === 0 ? -1 : 1),
+      size: 0.9 + fract(Math.sin(i * 53.719) * 24634.63) * 1.9,
+      tw: 0.7 + fract(Math.sin(i * 71.31) * 13579.24) * 2.2,
+      phase: fract(Math.sin(i * 29.17) * 8642.13) * Math.PI * 2,
+      c: i % 3,
+    }));
+    const spectrum = Array.from({ length: 72 }, () => 0.2);
+
     let lean = { x: 0, y: 0 };
     let energy = 0.2;
     let raf = 0;
@@ -349,6 +363,92 @@
       const rings = 7;
       const colors = [palette.violet, palette.violet, palette.teal, palette.teal, palette.amber, palette.violet, palette.teal];
       const spin = phase.index === 1 ? t * 1.6 : t * 0.25;
+      const at = reduced ? 2.3 : t;
+      const barCols = [palette.violet, palette.teal, palette.amber];
+
+      // faint polar grid behind everything, slowly turning
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = palette.faint;
+      for (const f of [0.55, 0.8, 1.05, 1.3, 1.55]) {
+        ctx.globalAlpha = 0.1;
+        ctx.beginPath();
+        ctx.arc(0, 0, base * f, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.rotate(at * 0.04);
+      ctx.globalAlpha = 0.06;
+      ctx.beginPath();
+      for (let sLine = 0; sLine < 24; sLine += 1) {
+        const a = (sLine / 24) * Math.PI * 2;
+        ctx.moveTo(Math.cos(a) * base * 0.55, Math.sin(a) * base * 0.55);
+        ctx.lineTo(Math.cos(a) * base * 1.55, Math.sin(a) * base * 1.55);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // radial spectrum bars, smoothed per band so they feel like audio, not random jumps
+      ctx.lineCap = 'round';
+      ctx.lineWidth = Math.max(1.6, size * 0.005);
+      const pulse = (at * 0.7) % (Math.PI * 2);
+      const pointerAng = Math.atan2(ly, lx || 0.0001);
+      for (let i = 0; i < spectrum.length; i += 1) {
+        const a = (i / spectrum.length) * Math.PI * 2;
+        let target;
+        if (phase.index === 2) {
+          target = 0.16 + energy * (0.36 + 0.32 * Math.sin(i * 0.72 - at * 9) + 0.2 * Math.sin(i * 2.17 + at * 13.7)) * (0.3 + syllables(at) * 0.9);
+        } else if (phase.index === 1) {
+          let d = Math.abs(a - pulse);
+          d = Math.min(d, Math.PI * 2 - d);
+          target = 0.1 + 0.68 * Math.exp(-d * d * 6) * (0.7 + 0.3 * Math.sin(at * 7));
+        } else {
+          target = 0.13 + 0.09 * Math.sin(i * 0.9 + at * 2);
+          if (pointer.active) {
+            let d = Math.abs(a - pointerAng);
+            d = Math.min(d, Math.PI * 2 - d);
+            target += 0.3 * Math.exp(-d * d * 5);
+          }
+        }
+        spectrum[i] += (Math.max(0.04, Math.min(1, target)) - spectrum[i]) * (reduced ? 1 : 0.16);
+        const drawA = a + spin * 0.12;
+        const r0 = base * 1.3;
+        const len = base * (0.1 + spectrum[i] * 0.46);
+        ctx.globalAlpha = 0.3 + spectrum[i] * 0.55;
+        ctx.strokeStyle = spectrum[i] > 0.72 ? palette.amber : barCols[i % 3];
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(drawA) * r0, cy + Math.sin(drawA) * r0);
+        ctx.lineTo(cx + Math.cos(drawA) * (r0 + len), cy + Math.sin(drawA) * (r0 + len));
+        ctx.stroke();
+      }
+
+      // orbiting particle field, leaning toward the pointer while listening
+      const pScale = Math.max(0.7, size / 520);
+      particles.forEach((p, idx) => {
+        const speedBoost = phase.index === 1 ? 2.4 : 1;
+        const a = p.a0 + at * p.speed * speedBoost;
+        let rad = base * p.r * (1 + 0.04 * Math.sin(at * p.tw + p.phase) * energy);
+        if (phase.index === 0 && pointer.active) {
+          rad *= 1 - 0.1 * Math.max(0, Math.cos(a - pointerAng)) * (p.r < 1 ? 1 : 0.4);
+        }
+        const x = cx + Math.cos(a) * rad;
+        const y = cy + Math.sin(a) * rad;
+        if (idx % 3 === 0) {
+          ctx.globalAlpha = 0.07;
+          ctx.strokeStyle = barCols[p.c];
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 0.18 + 0.55 * (0.5 + 0.5 * Math.sin(at * p.tw * 1.7 + p.phase));
+        ctx.fillStyle = barCols[p.c];
+        ctx.beginPath();
+        ctx.arc(x, y, p.size * pScale * (phase.index === 2 ? 0.8 + energy * 0.5 : 1), 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
 
       ctx.lineWidth = 1.4;
       for (let r = 0; r < rings; r += 1) {
@@ -394,6 +494,41 @@
       ctx.beginPath();
       ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
       ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // mouth at the centre, opening and closing with the syllables while speaking
+      const openAmt = phase.index === 2
+        ? 0.15 + syllables(at) * 0.85
+        : phase.index === 1
+          ? 0.22 + 0.08 * Math.sin(at * 5)
+          : 0.08 + 0.04 * Math.sin(at * 2);
+      const mouthW = base * 0.52 * (0.92 + 0.1 * Math.sin(at * 3.1));
+      const mouthH = Math.max(2, base * (0.05 + openAmt * 0.3));
+      ctx.save();
+      ctx.translate(cx, cy + base * 0.03);
+      ctx.rotate(lean.x * 0.18);
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = palette.bg;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, mouthW, mouthH, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = palette.violet;
+      ctx.beginPath();
+      ctx.ellipse(0, mouthH * 0.45, mouthW * 0.55, mouthH * 0.45, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.8;
+      ctx.strokeStyle = palette.amber;
+      ctx.lineWidth = Math.max(1.4, size * 0.005);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, mouthW, mouthH, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 0.55;
+      ctx.strokeStyle = palette.teal;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, mouthW * 0.99, mouthH * 1.02, 0, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.stroke();
+      ctx.restore();
       ctx.globalAlpha = 1;
 
       if (!reduced && visible) raf = requestAnimationFrame(draw);
