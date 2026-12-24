@@ -14,10 +14,11 @@ A single page, handmade with plain HTML, CSS and JavaScript. No framework and
 no build step beyond copying files.
 
 - `index.html`: the page.
-- `styles/site.css`: design tokens, light and dark themes, layout.
-- `scripts/site.js`: theme toggle, scroll reveals, and the small live visuals
-  (the hero voice, turn timeline, commit grid and keyboard lighting). Every
-  visual pauses when off screen and respects reduced motion.
+- `styles/site.css`: colours, type and layout. One colour band per section.
+- `scripts/art.js`: the illustrations, drawn as SVG when the page loads.
+- `scripts/site.js`: the parts that move and answer (the talking mountains, the
+  lake, the campfire, the cabin and the keyboard). Canvas drawing stops when it
+  is off screen, and everything respects reduced motion and the pause button.
 - `public/`: icon set, social preview, manifest and self-hosted fonts.
 
 ## Local development
@@ -27,7 +28,7 @@ Node 20 or newer.
 ```bash
 npm install
 npm run dev      # http://127.0.0.1:49173
-npm run qa       # Playwright checks: errors, overflow at 320 to 2560 px, theme, reduced motion, copy rules
+npm run qa       # Playwright checks: errors, overflow at 320 to 2560 px, the interactive scenes, reduced motion, copy rules
 npm run build    # assembles the allow-listed site into dist/
 ```
 

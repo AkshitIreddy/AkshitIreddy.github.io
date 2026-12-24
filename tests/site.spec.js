@@ -10,12 +10,13 @@ test.describe('personal site', () => {
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     await page.goto('/');
     await expect(page).toHaveTitle('Akshit Ireddy');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('I build AI characters that feel present.');
-    for (const id of ['capabilities', 'work', 'toolkit', 'process', 'approach', 'direction', 'contact']) {
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Akshit Ireddy');
+    await expect(page.locator('.hero')).toContainText('I build AI characters that feel present.');
+    for (const id of ['characters', 'kinds', 'voice', 'local', 'approach', 'tools', 'direction', 'contact']) {
       await expect(page.locator(`#${id}`)).toBeAttached();
     }
-    await expect(page.locator('.card')).toHaveCount(6);
-    await expect(page.locator('[data-voice]')).toHaveCount(1);
+    for (const art of await page.locator('[data-art]').all()) await expect(art.locator('svg').first()).toBeAttached();
+    expect(await page.locator('[data-hills]').evaluate((c) => c.getContext('2d').getImageData(c.width / 2, c.height * 0.8, 1, 1).data[3])).toBe(255);
     expect(errors).toEqual([]);
   });
 
@@ -32,18 +33,12 @@ test.describe('personal site', () => {
     for (const banned of ['<removed>', '+91', 'salary']) expect(html).not.toContain(banned);
   });
 
-  test('site stays general and does not reproduce resume specifics', async ({ page }) => {
+  test('site stays general: no resume specifics and no game or mod names', async ({ page }) => {
     await page.goto('/');
     const text = (await page.locator('body').innerText()).toLowerCase();
-    for (const expected of [
-      'voice cloning, from research to production',
-      'characters who remember the player',
-      'offline by default',
-      'open source tools',
-      'the toolbox, in plain words',
-      'how a character gets built',
-    ]) expect(text).toContain(expected);
     for (const banned of [
+      'cyberpunk', 'night city', '2077', 'dawnwalker', 'femme', 'drunken goddess', 'reflux', 'nexus', 'delamain', 'skippy',
+      'attack on titan', 'chessbuddy',
       '29k',
       '90k',
       '28.5k',
@@ -95,23 +90,29 @@ test.describe('personal site', () => {
     });
   }
 
-  test('theme toggle switches and persists', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'light' });
+  test('the scenes answer', async ({ page }) => {
     await page.goto('/');
-    const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    const before = await bg();
-    await page.locator('[data-theme-toggle]').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect.poll(bg).not.toBe(before);
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    const said = await page.locator('[data-bubble]').innerText();
+    await page.locator('[data-who="wolf"]').click();
+    await expect(page.locator('[data-bubble]')).not.toHaveText(said);
+    await page.locator('[data-unplug]').click();
+    await expect(page.locator('[data-line-status]')).toContainText('still talking');
+    await page.locator('[data-learn]').fill('100');
+    await page.keyboard.press('g');
+    await expect(page.locator('[data-keys] .lit').first()).toBeAttached();
   });
 
-  test('reduced motion shows all content without reveals pending', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+  test('motion can be stopped by the button and by the system setting', async ({ page }) => {
+    const frame = () => page.locator('[data-hills]').evaluate((c) => c.toDataURL());
     await page.goto('/');
-    const hidden = await page.locator('.reveal').evaluateAll((els) => els.filter((e) => getComputedStyle(e).opacity !== '1').length);
-    expect(hidden).toBe(0);
+    await page.locator('[data-pause]').click();
+    const held = await frame();
+    await page.waitForTimeout(200);
+    expect(await frame()).toBe(held);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload();
+    await expect(page.locator('[data-pause]')).toHaveText('Play motion');
+    await expect.poll(async () => (await frame()).length).toBeGreaterThan(20000);
   });
 
   test('every link is reachable and external links are safe', async ({ page }) => {

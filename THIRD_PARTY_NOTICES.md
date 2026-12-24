@@ -8,14 +8,8 @@ File: `dm-sans-latin-variable.woff2`
 
 Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
-## Fraunces
+## League Gothic
 
-File: `fraunces-latin-variable.woff2`
+File: `league-gothic-latin.woff2`
 
-Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
-
-## IBM Plex Mono
-
-File: `ibm-plex-mono-400.woff2`
-
-Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+Copyright 2010 The League Gothic Project Authors (https://github.com/theleagueof/league-gothic)

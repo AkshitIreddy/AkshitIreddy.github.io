@@ -9,6 +9,7 @@ const siteFiles = [
   'LICENSE',
   'THIRD_PARTY_NOTICES.md',
   'styles/site.css',
+  'scripts/art.js',
   'scripts/site.js',
   'public/icon.svg',
   'public/icon-32.png',
@@ -18,8 +19,7 @@ const siteFiles = [
   'public/social-preview.png',
   'public/fonts/OFL-1.1.txt',
   'public/fonts/dm-sans-latin-variable.woff2',
-  'public/fonts/fraunces-latin-variable.woff2',
-  'public/fonts/ibm-plex-mono-400.woff2',
+  'public/fonts/league-gothic-latin.woff2',
 ];
 
 const missing = siteFiles.filter((relativePath) => !fs.existsSync(path.join(root, relativePath)));
@@ -28,7 +28,7 @@ if (missing.length) {
 }
 
 const referencedPublicFiles = new Set();
-for (const relativePath of ['index.html', 'styles/site.css', 'scripts/site.js', 'public/site.webmanifest']) {
+for (const relativePath of ['index.html', 'styles/site.css', 'scripts/art.js', 'scripts/site.js', 'public/site.webmanifest']) {
   const source = fs.readFileSync(path.join(root, relativePath), 'utf8');
   for (const match of source.matchAll(/public\/[A-Za-z0-9_./-]+/g)) referencedPublicFiles.add(match[0]);
 }
