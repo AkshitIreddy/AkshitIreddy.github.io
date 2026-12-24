@@ -38,7 +38,7 @@ test.describe('personal site', () => {
     const text = (await page.locator('body').innerText()).toLowerCase();
     for (const banned of [
       'cyberpunk', 'night city', '2077', 'dawnwalker', 'femme', 'drunken goddess', 'reflux', 'nexus', 'delamain', 'skippy',
-      'attack on titan', 'chessbuddy',
+      'attack on titan', 'chessbuddy', 'alystria',
       '29k',
       '90k',
       '28.5k',
