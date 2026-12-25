@@ -20,7 +20,7 @@
     clock += Math.min(now - last, 60) / 1000;
     last = now;
     drawAll();
-    setTimeout(() => requestAnimationFrame(tick), 26); // a frame is only asked for when it is due
+    setTimeout(() => requestAnimationFrame(tick), Math.max(0, now + 24 - performance.now())); // a frame is only asked for when it is due
   };
   const wake = () => { if (still) drawAll(); else if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); } };
   const watch = new IntersectionObserver((all) => { all.forEach((e) => { scenes.find((s) => s.el === e.target).seen = e.isIntersecting; }); wake(); });
@@ -32,10 +32,11 @@
     const box = el.getBoundingClientRect();
     scenes.push({ el, draw, seen: box.top < innerHeight && box.bottom > 0 });
     if (scenes.at(-1).seen) draw(clock);
+    else setTimeout(() => draw(clock), 300); // the first screen goes first
     watch.observe(el);
     wake();
   };
-  addEventListener("resize", drawAll);
+  addEventListener("resize", () => scenes.forEach((s) => s.draw(clock)));
   document.addEventListener("visibilitychange", wake);
 
   const setStill = (on) => {
