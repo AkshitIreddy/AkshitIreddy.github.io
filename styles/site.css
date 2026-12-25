@@ -5,8 +5,6 @@
   --cream: #fff0d4;
   --sun: #ffc56b;
   --ember: #ee7440;
-  --red: #c63d2f;
-  --wine: #6e2340;
   --plum: #2a1433;
   --pine: #0f3230;
   --sea: #17706f;
@@ -74,7 +72,6 @@ h3 { font-size: 2rem; line-height: 1.05; }
 .camp .who { transition: transform 0.35s; }
 .camp .who.is-on { transform: translateY(-6px); }
 .flame { transform-origin: 50% 100%; transform-box: fill-box; animation: flame 0.9s ease-in-out infinite alternate; }
-.flame:nth-of-type(2) { animation-duration: 0.65s; }
 .glow { animation: glow 2.4s ease-in-out infinite alternate; }
 @keyframes flame { to { transform: scale(0.9, 1.12) skewX(3deg); } }
 @keyframes glow { to { opacity: 0.6; } }

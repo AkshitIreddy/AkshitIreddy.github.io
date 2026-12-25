@@ -5,7 +5,6 @@ const root = path.resolve(__dirname, '..');
 const destination = path.join(root, 'dist');
 const siteFiles = [
   'index.html',
-  '.nojekyll',
   'LICENSE',
   'THIRD_PARTY_NOTICES.md',
   'styles/site.css',

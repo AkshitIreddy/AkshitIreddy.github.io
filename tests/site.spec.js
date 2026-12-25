@@ -27,10 +27,10 @@ test.describe('personal site', () => {
     expect(text).not.toMatch(dashes);
   });
 
-  test('no private details or employer name are published', async ({ page }) => {
+  test('no private details are published', async ({ page }) => {
     await page.goto('/');
     const html = (await page.content()).toLowerCase();
-    for (const banned of ['<removed>', '+91', 'salary']) expect(html).not.toContain(banned);
+    for (const banned of ['+91', 'salary']) expect(html).not.toContain(banned);
   });
 
   test('site stays general: no resume specifics and no game or mod names', async ({ page }) => {

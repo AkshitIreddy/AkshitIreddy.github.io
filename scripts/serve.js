@@ -11,19 +11,11 @@ const port = Number(process.env.PORT || 49173);
 const host = process.env.HOST || '127.0.0.1';
 const types = {
   '.css': 'text/css; charset=utf-8',
-  '.gif': 'image/gif',
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.json': 'application/json; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
-  '.mp4': 'video/mp4',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
-  '.webm': 'video/webm',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
-  '.webp': 'image/webp',
   '.woff2': 'font/woff2',
 };
 
@@ -32,8 +24,8 @@ function send(res, status, body, headers = {}) {
   res.end(body);
 }
 
-function streamFile(res, filename, options) {
-  const source = fs.createReadStream(filename, options);
+function streamFile(res, filename) {
+  const source = fs.createReadStream(filename);
   const abort = () => source.destroy();
   res.once('close', abort);
   source.once('close', () => res.off('close', abort));
@@ -70,43 +62,7 @@ function handleRequest(req, res) {
       'Content-Type': contentType,
       'Cache-Control': 'no-cache',
       'X-Content-Type-Options': 'nosniff',
-      'Accept-Ranges': 'bytes',
     };
-    const range = req.headers.range?.match(/^bytes=(\d*)-(\d*)$/);
-    if (req.headers.range && !range) {
-      res.writeHead(416, { ...baseHeaders, 'Content-Range': `bytes */${stats.size}` });
-      res.end();
-      return;
-    }
-
-    if (range) {
-      const requestedStart = range[1] === '' ? null : Number(range[1]);
-      const requestedEnd = range[2] === '' ? null : Number(range[2]);
-      const suffixLength = requestedStart === null ? requestedEnd : null;
-      const start = suffixLength !== null
-        ? Math.max(0, stats.size - suffixLength)
-        : requestedStart;
-      const end = suffixLength !== null
-        ? stats.size - 1
-        : Math.min(requestedEnd ?? stats.size - 1, stats.size - 1);
-      if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || start > end || start >= stats.size) {
-        res.writeHead(416, { ...baseHeaders, 'Content-Range': `bytes */${stats.size}` });
-        res.end();
-        return;
-      }
-      res.writeHead(206, {
-        ...baseHeaders,
-        'Content-Length': end - start + 1,
-        'Content-Range': `bytes ${start}-${end}/${stats.size}`,
-      });
-      if (req.method === 'HEAD') {
-        res.end();
-        return;
-      }
-      streamFile(res, filename, { start, end });
-      return;
-    }
-
     res.writeHead(200, {
       ...baseHeaders,
       'Content-Length': stats.size,
@@ -133,5 +89,3 @@ if (require.main === module) {
     console.log(`Akshit Ireddy site (${siteMode}): http://${host}:${port}`);
   });
 }
-
-module.exports = { createServer, host, port, repositoryRoot, siteMode, siteRoot, types };
