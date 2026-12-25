@@ -163,7 +163,7 @@ footer { position: relative; background: #1d0c26; padding: 1.5rem; text-align: c
 }
 
 /* motion off, by the visitor's system or by the button */
-.is-still *, .is-still *::before { animation-play-state: paused !important; }
+.is-still *, .is-still *::before, .is-away * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { animation: none !important; transition: none !important; }

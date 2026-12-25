@@ -37,7 +37,7 @@
       const back = row(11, 68, 300, "#174442") + row(13, 56, 190, "#0a2625");
       return svg(800, 470, `${back}
         <ellipse cx="400" cy="420" rx="396" ry="46" fill="#1d4f48"/><ellipse class="glow" cx="372" cy="412" rx="230" ry="30" fill="#f08a4b" opacity=".45"/>
-        <g class="who" data-figure="knight"><g transform="translate(108 262) scale(1.12)">
+        <g class="who is-on" data-figure="knight"><g transform="translate(108 262) scale(1.12)">
           <path fill="#6b3a2a" d="M8 100h70v18H8z"/>${limb("M46 98 84 99 87 128", "#8fa7ad", 18)}${limb("M87 134h12", "#5d757d", 12)}
           <path fill="#b8cacb" d="M36 48c-11 14-13 36-10 56h42c5-20 4-42-4-56-8-7-20-7-28 0z"/><path fill="#ffc56b" d="M58 46c10 10 14 36 10 58h-7c4-22 3-42-6-58z"/>
           <path fill="#c63d2f" d="M34 50C14 66 8 92 4 118h26c-3-24-2-46 10-68z"/>${limb("M47 62 62 84 84 76", "#8fa7ad", 14)}
@@ -118,7 +118,7 @@
       <path fill="#3b1b46" d="M188 160c-2-28 8-42 24-42s28 14 26 42z"/><circle cx="212" cy="108" r="17" fill="#ffe0b0"/><path fill="#6e2340" d="M194 110c-4-30 40-30 37-1-8-2-16-6-21-12-3 6-8 11-16 13z"/><path fill="#3b1b46" d="M186 96c14-8 38-8 54 0l-14-6c-2-14 2-22 12-26-18-6-32 6-36 26z"/><circle cx="207" cy="111" r="2" fill="#170a1f"/><circle cx="219" cy="111" r="2" fill="#170a1f"/>${limb("M194 136 176 122", "#3b1b46", 9)}<circle cx="174" cy="120" r="5" fill="#ffe0b0"/>`),
   });
 
-  document.querySelectorAll("[data-art]").forEach((el) => { el.innerHTML = art[el.dataset.art](); });
+  const jobs = [...document.querySelectorAll("[data-art]")].map((el) => () => { el.innerHTML = art[el.dataset.art](); });
 
   // every band starts with its own ridge line, rising into the band above it
   const ridge = (n, colour) => {
@@ -136,5 +136,9 @@
     el.innerHTML = svg(1600, 150, `<path fill="${colour}" d="${d}V150z"/>${trees}`, 'preserveAspectRatio="xMidYMax slice" style="height:100%;overflow:visible"');
     return el;
   };
-  document.querySelectorAll(".band, footer").forEach((el, i) => el.prepend(ridge(i + 1, { fire: "#0f3230", sea: "#17706f", lake: "#2a1433", snow: "#2b4a80", trail: "#f4b04a", bench: "#a5322f", night: "#130d2b" }[el.classList[1]] || "#1d0c26")));
+  document.querySelectorAll(".band, footer").forEach((el, i) => jobs.splice(i ? jobs.length : 2, 0, () => el.prepend(ridge(i + 1, { fire: "#0f3230", sea: "#17706f", lake: "#2a1433", snow: "#2b4a80", trail: "#f4b04a", bench: "#a5322f", night: "#130d2b" }[el.classList[1]] || "#1d0c26"))));
+  // the first screen (balloon, pair, first ridge) is drawn at once, the rest piece by piece after it is on show
+  const next = () => { jobs.shift()?.(); if (jobs.length) setTimeout(next); };
+  jobs.splice(0, location.hash ? jobs.length : 3).forEach((job) => job());
+  requestAnimationFrame(() => setTimeout(next));
 })();

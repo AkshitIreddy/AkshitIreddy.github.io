@@ -17,20 +17,25 @@
   const drawAll = () => scenes.forEach((s) => s.seen && s.draw(clock));
   const tick = (now) => {
     if (still || document.hidden || !scenes.some((s) => s.seen)) { running = false; return; }
-    if (now - last >= 32) { clock += Math.min(now - last, 60) / 1000; last = now; drawAll(); }
-    requestAnimationFrame(tick);
+    clock += Math.min(now - last, 60) / 1000;
+    last = now;
+    drawAll();
+    setTimeout(() => requestAnimationFrame(tick), 26); // a frame is only asked for when it is due
   };
   const wake = () => { if (still) drawAll(); else if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); } };
   const watch = new IntersectionObserver((all) => { all.forEach((e) => { scenes.find((s) => s.el === e.target).seen = e.isIntersecting; }); wake(); });
-  const scene = (el, draw) => { 
+  // everything else that moves waits too while its part of the page is off screen
+  const rest = new IntersectionObserver((all) => all.forEach((e) => e.target.classList.toggle("is-away", !e.isIntersecting)));
+  document.querySelectorAll("section").forEach((el) => rest.observe(el));
+  const scene = (el, draw) => {
     // drawn at once, without waiting for the browser to report what is on screen
     const box = el.getBoundingClientRect();
     scenes.push({ el, draw, seen: box.top < innerHeight && box.bottom > 0 });
-    draw(clock);
+    if (scenes.at(-1).seen) draw(clock);
     watch.observe(el);
     wake();
   };
-  addEventListener("resize", () => scenes.forEach((s) => s.draw(clock)));
+  addEventListener("resize", drawAll);
   document.addEventListener("visibilitychange", wake);
 
   const setStill = (on) => {
